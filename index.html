@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c1218" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Loan Payment Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0c1218;
+      --panel: rgba(18, 28, 38, 0.78);
+      --line: rgba(214, 232, 224, 0.14);
+      --text: #e8f0eb;
+      --muted: #93a59b;
+      --mint: #6fd6b6;
+      --mint-deep: #3a9e82;
+      --sand: #e4d5b8;
+      --danger: #f0a0a0;
+      --soft: rgba(111, 214, 182, 0.08);
+      --radius: 14px;
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "Manrope", system-ui, sans-serif;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--text);
+      background: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      padding: 16px 12px calc(28px + var(--safe-bottom));
+    }
+
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 80% 55% at 10% -10%, rgba(111, 214, 182, 0.22), transparent 55%),
+        radial-gradient(ellipse 60% 50% at 90% 10%, rgba(228, 213, 184, 0.12), transparent 50%),
+        radial-gradient(ellipse 70% 60% at 50% 110%, rgba(58, 158, 130, 0.18), transparent 55%),
+        linear-gradient(165deg, #0a1016 0%, #121c26 45%, #0d151c 100%);
+    }
+
+    .report {
+      width: min(960px, 100%);
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      animation: rise 0.7s var(--ease) both;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .cover {
+      background: linear-gradient(120deg, #2a9e82, #1d7a66 55%, #245a70);
+      color: #fff;
+      padding: 28px 22px 24px;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 10px;
+    }
+
+    .cover-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.55rem, 5.5vw, 2.15rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .cover .meta {
+      opacity: 0.92;
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 14px;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 18px 16px 6px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px;
+      background: rgba(8, 14, 20, 0.35);
+    }
+
+    .card .inner {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .card .big {
+      font-size: clamp(1.25rem, 5vw, 1.7rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card .lbl {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .mint { color: var(--mint); }
+    .sand { color: var(--sand); }
+    .danger { color: var(--danger); }
+
+    .filter-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(12, 18, 24, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 16px;
+    }
+
+    .filter-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--sand);
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .chip.active {
+      background: var(--mint);
+      border-color: var(--mint);
+      color: #0c1218;
+    }
+
+    .paid-hero {
+      display: none;
+      margin: 16px 16px 0;
+      border: 1px solid rgba(111, 214, 182, 0.35);
+      background: linear-gradient(160deg, rgba(111,214,182,0.16), rgba(58,158,130,0.08));
+      border-radius: 16px;
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .paid-hero.show { display: block; }
+
+    .paid-hero .ph-label {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .paid-hero .ph-name {
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 4.5vw, 1.55rem);
+      margin-bottom: 8px;
+      color: var(--sand);
+    }
+
+    .paid-hero .ph-amount {
+      font-size: clamp(1.9rem, 8vw, 2.7rem);
+      font-weight: 800;
+      color: var(--mint);
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .paid-hero .ph-count {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    section {
+      padding: 20px 16px 8px;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sec-head .num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(120deg, #2a9e82, #1d7a66);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex: 0 0 auto;
+    }
+
+    .sec-head h2 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      flex: 1;
+    }
+
+    .person-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .person-card {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: rgba(8, 14, 20, 0.4);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: inherit;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+
+    .person-card:active { transform: scale(0.985); }
+    .person-card.active {
+      border-color: var(--mint);
+      background: rgba(111, 214, 182, 0.1);
+    }
+
+    .pc-name {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .pc-total {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--mint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pc-count {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 2px;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(8, 14, 20, 0.35);
+    }
+
+    .tscroll { overflow: auto; -webkit-overflow-scrolling: touch; }
+
+    table.dtab {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.92rem;
+    }
+
+    table.dtab th,
+    table.dtab td {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.dtab th {
+      background: rgba(111, 214, 182, 0.1);
+      color: var(--sand);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      position: sticky;
+      top: 0;
+    }
+
+    table.dtab td.num {
+      color: var(--muted);
+      width: 36px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.dtab th.right,
+    table.dtab td.right,
+    .paid-amt,
+    .balance {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .paid-amt { color: var(--mint); font-weight: 800; }
+    .balance { font-weight: 700; color: var(--text); }
+    .who { font-weight: 700; line-height: 1.25; }
+    .when { color: var(--muted); font-size: 0.82rem; margin-top: 3px; }
+
+    tbody tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    tbody tr.hidden { display: none; }
+    body.filter-mode .col-balance { display: none; }
+
+    .empty {
+      display: none;
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--muted);
+    }
+    .empty.show { display: block; }
+
+    .final-box {
+      margin: 8px 16px 18px;
+      border: 1px solid rgba(240, 160, 160, 0.35);
+      background: rgba(240, 160, 160, 0.08);
+      border-radius: 16px;
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .final-box .fl {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .final-box .fv {
+      font-size: clamp(1.8rem, 7vw, 2.4rem);
+      font-weight: 800;
+      color: var(--danger);
+      font-variant-numeric: tabular-nums;
+    }
+
+    footer {
+      padding: 18px 16px 24px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    @media (min-width: 700px) {
+      .cards { grid-template-columns: repeat(3, 1fr); padding: 22px 24px 8px; }
+      .cover { padding: 36px 40px 30px; }
+      section { padding: 24px 24px 10px; }
+      .filter-bar { padding: 16px 24px; }
+      .person-grid { grid-template-columns: repeat(2, 1fr); }
+      .paid-hero, .final-box { margin-left: 24px; margin-right: 24px; }
+      footer { padding-left: 24px; padding-right: 24px; }
+    }
+
+    @media print {
+      body { background: #fff; color: #111; padding: 0; }
+      .bg-mesh { display: none; }
+      .report { box-shadow: none; border-color: #ddd; background: #fff; }
+      .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .filter-bar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh" aria-hidden="true"></div>
+
+  <div class="report">
+    <div class="cover">
+      <div class="brand">Naveen · Loan Ledger</div>
+      <div class="cover-title">Loan Payment Report</div>
+      <div class="meta">Tap a name to see <b>how much was paid to them</b></div>
+      <span class="badge">23 payments · 14 people · updated 2026-07-22</span>
+    </div>
+
+    <div class="cards" id="summaryCards">
+      <div class="card">
+        <div class="inner">
+          <div class="big sand" id="openingAmount">₹ 9,89,381</div>
+          <div class="lbl">Starting Loan</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="inner">
+          <div class="big mint" id="paidAmount">₹ 9,52,885</div>
+          <div class="lbl" id="paidLabel">Total Paid</div>
+        </div>
+      </div>
+      <div class="card" id="remainingCard">
+        <div class="inner">
+          <div class="big danger" id="remainingAmount">₹ 36,496</div>
+          <div class="lbl">Still Remaining</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-title">Filter by name · పేరు ఎంచుకోండి</div>
+      <div class="chips" id="chips">
+        <button type="button" class="chip active" data-filter="all">All</button><button type="button" class="chip" data-filter="daddy">Daddy</button><button type="button" class="chip" data-filter="vadisa durga">Vadisa Durga</button><button type="button" class="chip" data-filter="janjanam vijayalakshmi">Janjanam Vijayalakshmi</button><button type="button" class="chip" data-filter="aarudhra digital paints">Aarudhra digital paints</button><button type="button" class="chip" data-filter="kavya paints">Kavya paints</button><button type="button" class="chip" data-filter="u hari babu">U Hari babu</button><button type="button" class="chip" data-filter="imandi jyothi">Imandi Jyothi</button><button type="button" class="chip" data-filter="capital tiles and sanitary">Capital tiles and sanitary</button><button type="button" class="chip" data-filter="panduranga traders">Panduranga traders</button><button type="button" class="chip" data-filter="niharika bhargavi">Niharika bhargavi</button><button type="button" class="chip" data-filter="raviteja traders">Raviteja traders</button><button type="button" class="chip" data-filter="jampani yesubabu">Jampani yesubabu</button><button type="button" class="chip" data-filter="sri durga traders">Sri Durga traders</button><button type="button" class="chip" data-filter="m ramakrishna">M Ramakrishna</button>
+      </div>
+    </div>
+
+    <div class="paid-hero" id="paidHero">
+      <div class="ph-label">ఈ వ్యక్తికి చెల్లించిన మొత్తం · Amount paid to</div>
+      <div class="ph-name" id="phName"></div>
+      <div class="ph-amount" id="phAmount"></div>
+      <div class="ph-count" id="phCount"></div>
+    </div>
+
+    <section id="peopleSection">
+      <div class="sec-head">
+        <div class="num">1</div>
+        <h2>Paid by person · వ్యక్తి వారీగా</h2>
+      </div>
+      <div class="person-grid" id="personGrid">
+        <button type="button" class="person-card" data-filter="daddy"><div class="pc-name">Daddy</div><div class="pc-total">₹ 3,40,000</div><div class="pc-count">5 payments</div></button><button type="button" class="person-card" data-filter="vadisa durga"><div class="pc-name">Vadisa Durga</div><div class="pc-total">₹ 1,41,500</div><div class="pc-count">4 payments</div></button><button type="button" class="person-card" data-filter="janjanam vijayalakshmi"><div class="pc-name">Janjanam Vijayalakshmi</div><div class="pc-total">₹ 70,000</div><div class="pc-count">1 payment</div></button><button type="button" class="person-card" data-filter="aarudhra digital paints"><div class="pc-name">Aarudhra digital paints</div><div class="pc-total">₹ 63,000</div><div class="pc-count">1 payment</div></button><button type="button" class="person-card" data-filter="kavya paints"><div class="pc-name">Kavya paints</div><div class="pc-total">₹ 61,470</div><div class="pc-count">2 payments</div></button><button type="button" class="person-card" data-filter="u hari babu"><div class="pc-name">U Hari babu</div><div class="pc-total">₹ 60,000</div><div class="pc-count">2 payments</div></button><button type="button" class="person-card" data-filter="imandi jyothi"><div class="pc-name">Imandi Jyothi</div><div class="pc-total">₹ 40,590</div><div class="pc-count">1 payment</div></button><button type="button" class="person-card" data-filter="capital tiles and sanitary"><div class="pc-name">Capital tiles and sanitary</div><div class="pc-total">₹ 37,400</div><div class="pc-count">1 payment</div></button><button type="button" class="person-card" data-filter="panduranga traders"><div class="pc-name">Panduranga traders</div><div class="pc-total">₹ 35,500</div><div class="pc-count">1 payment</div></button><button type="button" class="person-card" data-filter="niharika bhargavi"><div class="pc-name">Niharika bhargavi</div><div class="pc-total">₹ 34,775</div><div class="pc-count">1 payment</div></button><button type="button" class="person-card" data-filter="raviteja traders"><div class="pc-name">Raviteja traders</div><div class="pc-total">₹ 26,500</div><div class="pc-count">1 payment</div></button><button type="button" class="person-card" data-filter="jampani yesubabu"><div class="pc-name">Jampani yesubabu</div><div class="pc-total">₹ 18,550</div><div class="pc-count">1 payment</div></button><button type="button" class="person-card" data-filter="sri durga traders"><div class="pc-name">Sri Durga traders</div><div class="pc-total">₹ 13,600</div><div class="pc-count">1 payment</div></button><button type="button" class="person-card" data-filter="m ramakrishna"><div class="pc-name">M Ramakrishna</div><div class="pc-total">₹ 10,000</div><div class="pc-count">1 payment</div></button>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <div class="num">2</div>
+        <h2 id="paymentsHeading">All payments · అన్ని చెల్లింపులు</h2>
+      </div>
+      <div class="table-wrap">
+        <div class="tscroll">
+          <table class="dtab">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name / Date</th>
+                <th class="right">Amount Paid</th>
+                <th class="right col-balance">Balance Left</th>
+              </tr>
+            </thead>
+            <tbody id="rows">
+              <tr data-name="imandi jyothi" data-paid="40590"><td class="num">1</td><td><div class="who">Imandi Jyothi</div><div class="when">19th April</div></td><td class="paid-amt">₹ 40,590</td><td class="balance col-balance">₹ 9,48,791</td></tr><tr data-name="raviteja traders" data-paid="26500"><td class="num">2</td><td><div class="who">Raviteja traders</div><div class="when">6th May</div></td><td class="paid-amt">₹ 26,500</td><td class="balance col-balance">₹ 9,22,291</td></tr><tr data-name="vadisa durga" data-paid="50000"><td class="num">3</td><td><div class="who">Vadisa Durga</div><div class="when">10th May</div></td><td class="paid-amt">₹ 50,000</td><td class="balance col-balance">₹ 8,72,291</td></tr><tr data-name="u hari babu" data-paid="40000"><td class="num">4</td><td><div class="who">U Hari babu</div><div class="when">25th May</div></td><td class="paid-amt">₹ 40,000</td><td class="balance col-balance">₹ 8,32,291</td></tr><tr data-name="sri durga traders" data-paid="13600"><td class="num">5</td><td><div class="who">Sri Durga traders</div><div class="when">28th May</div></td><td class="paid-amt">₹ 13,600</td><td class="balance col-balance">₹ 8,18,691</td></tr><tr data-name="niharika bhargavi" data-paid="34775"><td class="num">6</td><td><div class="who">Niharika bhargavi</div><div class="when">6th june</div></td><td class="paid-amt">₹ 34,775</td><td class="balance col-balance">₹ 7,83,916</td></tr><tr data-name="capital tiles and sanitary" data-paid="37400"><td class="num">7</td><td><div class="who">Capital tiles and sanitary</div><div class="when">7th june</div></td><td class="paid-amt">₹ 37,400</td><td class="balance col-balance">₹ 7,46,516</td></tr><tr data-name="daddy" data-paid="80000"><td class="num">8</td><td><div class="who">Daddy</div><div class="when">10th june</div></td><td class="paid-amt">₹ 80,000</td><td class="balance col-balance">₹ 6,66,516</td></tr><tr data-name="daddy" data-paid="70000"><td class="num">9</td><td><div class="who">Daddy</div><div class="when">11th june</div></td><td class="paid-amt">₹ 70,000</td><td class="balance col-balance">₹ 5,96,516</td></tr><tr data-name="u hari babu" data-paid="20000"><td class="num">10</td><td><div class="who">U Hari babu</div><div class="when">14th june</div></td><td class="paid-amt">₹ 20,000</td><td class="balance col-balance">₹ 5,76,516</td></tr><tr data-name="vadisa durga" data-paid="10000"><td class="num">11</td><td><div class="who">Vadisa durga</div><div class="when">15th june</div></td><td class="paid-amt">₹ 10,000</td><td class="balance col-balance">₹ 5,66,516</td></tr><tr data-name="m ramakrishna" data-paid="10000"><td class="num">12</td><td><div class="who">M Ramakrishna</div><div class="when">17th june</div></td><td class="paid-amt">₹ 10,000</td><td class="balance col-balance">₹ 5,56,516</td></tr><tr data-name="daddy" data-paid="90000"><td class="num">13</td><td><div class="who">Daddy</div><div class="when">20th june</div></td><td class="paid-amt">₹ 90,000</td><td class="balance col-balance">₹ 4,66,516</td></tr><tr data-name="daddy" data-paid="50000"><td class="num">14</td><td><div class="who">Daddy</div><div class="when">25th june</div></td><td class="paid-amt">₹ 50,000</td><td class="balance col-balance">₹ 4,16,516</td></tr><tr data-name="kavya paints" data-paid="30900"><td class="num">15</td><td><div class="who">Kavya paints</div><div class="when">28 june</div></td><td class="paid-amt">₹ 30,900</td><td class="balance col-balance">₹ 3,85,616</td></tr><tr data-name="panduranga traders" data-paid="35500"><td class="num">16</td><td><div class="who">Panduranga traders</div><div class="when">29 june</div></td><td class="paid-amt">₹ 35,500</td><td class="balance col-balance">₹ 3,50,116</td></tr><tr data-name="vadisa durga" data-paid="60000"><td class="num">17</td><td><div class="who">Vadisa Durga</div><div class="when">30 june</div></td><td class="paid-amt">₹ 60,000</td><td class="balance col-balance">₹ 2,90,116</td></tr><tr data-name="janjanam vijayalakshmi" data-paid="70000"><td class="num">18</td><td><div class="who">Janjanam Vijayalakshmi</div><div class="when">9 july</div></td><td class="paid-amt">₹ 70,000</td><td class="balance col-balance">₹ 2,20,116</td></tr><tr data-name="kavya paints" data-paid="30570"><td class="num">19</td><td><div class="who">Kavya paints</div><div class="when">11th july</div></td><td class="paid-amt">₹ 30,570</td><td class="balance col-balance">₹ 1,89,546</td></tr><tr data-name="vadisa durga" data-paid="21500"><td class="num">20</td><td><div class="who">Vadisa Durga</div><div class="when">12th july</div></td><td class="paid-amt">₹ 21,500</td><td class="balance col-balance">₹ 1,68,046</td></tr><tr data-name="daddy" data-paid="50000"><td class="num">21</td><td><div class="who">Daddy</div><div class="when">18th july</div></td><td class="paid-amt">₹ 50,000</td><td class="balance col-balance">₹ 1,18,046</td></tr><tr data-name="jampani yesubabu" data-paid="18550"><td class="num">22</td><td><div class="who">Jampani yesubabu</div><div class="when">18th july</div></td><td class="paid-amt">₹ 18,550</td><td class="balance col-balance">₹ 99,496</td></tr><tr data-name="aarudhra digital paints" data-paid="63000"><td class="num">23</td><td><div class="who">Aarudhra digital paints</div><div class="when">27th july</div></td><td class="paid-amt">₹ 63,000</td><td class="balance col-balance">₹ 36,496</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="empty" id="empty">No payments for this name.</div>
+      </div>
+    </section>
+
+    <div class="final-box" id="finalBox">
+      <div class="fl">ఇప్పుడు మిగిలిన అప్పు · Remaining loan now</div>
+      <div class="fv">₹ 36,496</div>
+    </div>
+
+    <footer>
+      Tap a person card or name chip to see <b>only amount paid to them</b>.<br />
+      పేరు నొక్కితే ఆ వ్యక్తికి చెల్లించిన మొత్తం మాత్రమే కనిపిస్తుంది.
+    </footer>
+  </div>
+
+  <script id="report-data" type="application/json">{"opening": 989381, "remaining": 36496, "totalPaid": 952885, "rows": [{"name": "Imandi Jyothi", "nameKey": "imandi jyothi", "date": "19th April", "paid": 40590, "before": 989381, "balance": 948791}, {"name": "Raviteja traders", "nameKey": "raviteja traders", "date": "6th May", "paid": 26500, "before": 948791, "balance": 922291}, {"name": "Vadisa Durga", "nameKey": "vadisa durga", "date": "10th May", "paid": 50000, "before": 922291, "balance": 872291}, {"name": "U Hari babu", "nameKey": "u hari babu", "date": "25th May", "paid": 40000, "before": 872291, "balance": 832291}, {"name": "Sri Durga traders", "nameKey": "sri durga traders", "date": "28th May", "paid": 13600, "before": 832291, "balance": 818691}, {"name": "Niharika bhargavi", "nameKey": "niharika bhargavi", "date": "6th june", "paid": 34775, "before": 818691, "balance": 783916}, {"name": "Capital tiles and sanitary", "nameKey": "capital tiles and sanitary", "date": "7th june", "paid": 37400, "before": 783916, "balance": 746516}, {"name": "Daddy", "nameKey": "daddy", "date": "10th june", "paid": 80000, "before": 746516, "balance": 666516}, {"name": "Daddy", "nameKey": "daddy", "date": "11th june", "paid": 70000, "before": 666516, "balance": 596516}, {"name": "U Hari babu", "nameKey": "u hari babu", "date": "14th june", "paid": 20000, "before": 596516, "balance": 576516}, {"name": "Vadisa durga", "nameKey": "vadisa durga", "date": "15th june", "paid": 10000, "before": 576516, "balance": 566516}, {"name": "M Ramakrishna", "nameKey": "m ramakrishna", "date": "17th june", "paid": 10000, "before": 566516, "balance": 556516}, {"name": "Daddy", "nameKey": "daddy", "date": "20th june", "paid": 90000, "before": 556516, "balance": 466516}, {"name": "Daddy", "nameKey": "daddy", "date": "25th june", "paid": 50000, "before": 466516, "balance": 416516}, {"name": "Kavya paints", "nameKey": "kavya paints", "date": "28 june", "paid": 30900, "before": 416516, "balance": 385616}, {"name": "Panduranga traders", "nameKey": "panduranga traders", "date": "29 june", "paid": 35500, "before": 385616, "balance": 350116}, {"name": "Vadisa Durga", "nameKey": "vadisa durga", "date": "30 june", "paid": 60000, "before": 350116, "balance": 290116}, {"name": "Janjanam Vijayalakshmi", "nameKey": "janjanam vijayalakshmi", "date": "9 july", "paid": 70000, "before": 290116, "balance": 220116}, {"name": "Kavya paints", "nameKey": "kavya paints", "date": "11th july", "paid": 30570, "before": 220116, "balance": 189546}, {"name": "Vadisa Durga", "nameKey": "vadisa durga", "date": "12th july", "paid": 21500, "before": 189546, "balance": 168046}, {"name": "Daddy", "nameKey": "daddy", "date": "18th july", "paid": 50000, "before": 168046, "balance": 118046}, {"name": "Jampani yesubabu", "nameKey": "jampani yesubabu", "date": "18th july", "paid": 18550, "before": 118046, "balance": 99496}, {"name": "Aarudhra digital paints", "nameKey": "aarudhra digital paints", "date": "27th july", "paid": 63000, "before": 99496, "balance": 36496}], "people": [{"name": "Daddy", "nameKey": "daddy", "total": 340000, "count": 5}, {"name": "Vadisa Durga", "nameKey": "vadisa durga", "total": 141500, "count": 4}, {"name": "Janjanam Vijayalakshmi", "nameKey": "janjanam vijayalakshmi", "total": 70000, "count": 1}, {"name": "Aarudhra digital paints", "nameKey": "aarudhra digital paints", "total": 63000, "count": 1}, {"name": "Kavya paints", "nameKey": "kavya paints", "total": 61470, "count": 2}, {"name": "U Hari babu", "nameKey": "u hari babu", "total": 60000, "count": 2}, {"name": "Imandi Jyothi", "nameKey": "imandi jyothi", "total": 40590, "count": 1}, {"name": "Capital tiles and sanitary", "nameKey": "capital tiles and sanitary", "total": 37400, "count": 1}, {"name": "Panduranga traders", "nameKey": "panduranga traders", "total": 35500, "count": 1}, {"name": "Niharika bhargavi", "nameKey": "niharika bhargavi", "total": 34775, "count": 1}, {"name": "Raviteja traders", "nameKey": "raviteja traders", "total": 26500, "count": 1}, {"name": "Jampani yesubabu", "nameKey": "jampani yesubabu", "total": 18550, "count": 1}, {"name": "Sri Durga traders", "nameKey": "sri durga traders", "total": 13600, "count": 1}, {"name": "M Ramakrishna", "nameKey": "m ramakrishna", "total": 10000, "count": 1}]}</script>
+  <script>
+    (function () {
+      const data = JSON.parse(document.getElementById("report-data").textContent);
+      const peopleMap = Object.fromEntries(data.people.map((p) => [p.nameKey, p]));
+      const chips = document.getElementById("chips");
+      const personGrid = document.getElementById("personGrid");
+      const rows = Array.from(document.querySelectorAll("#rows tr"));
+      const paidHero = document.getElementById("paidHero");
+      const paidAmount = document.getElementById("paidAmount");
+      const paidLabel = document.getElementById("paidLabel");
+      const remainingCard = document.getElementById("remainingCard");
+      const finalBox = document.getElementById("finalBox");
+      const peopleSection = document.getElementById("peopleSection");
+      const paymentsHeading = document.getElementById("paymentsHeading");
+      const empty = document.getElementById("empty");
+
+      function formatInr(n) {
+        const sign = n < 0 ? "-" : "";
+        const s = String(Math.abs(n));
+        if (s.length <= 3) return sign + s;
+        const last3 = s.slice(-3);
+        let rest = s.slice(0, -3);
+        const parts = [];
+        while (rest.length) {
+          parts.unshift(rest.slice(-2));
+          rest = rest.slice(0, -2);
+        }
+        return sign + parts.join(",") + "," + last3;
+      }
+
+      function setFilter(key) {
+        document.body.classList.toggle("filter-mode", key !== "all");
+
+        chips.querySelectorAll(".chip").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.filter === key);
+        });
+        personGrid.querySelectorAll(".person-card").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.filter === key);
+        });
+
+        let visible = 0;
+        let paidSum = 0;
+        rows.forEach((tr) => {
+          const show = key === "all" || tr.dataset.name === key;
+          tr.classList.toggle("hidden", !show);
+          if (show) {
+            visible += 1;
+            paidSum += Number(tr.dataset.paid || 0);
+          }
+        });
+        empty.classList.toggle("show", visible === 0);
+
+        if (key === "all") {
+          paidHero.classList.remove("show");
+          remainingCard.hidden = false;
+          finalBox.hidden = false;
+          peopleSection.hidden = false;
+          paidLabel.textContent = "Total Paid";
+          paidAmount.textContent = "₹ " + formatInr(data.totalPaid);
+          paymentsHeading.textContent = "All payments · అన్ని చెల్లింపులు";
+          return;
+        }
+
+        const person = peopleMap[key];
+        if (!person) return;
+
+        // Show ONLY amount paid to this person — never remaining loan.
+        remainingCard.hidden = true;
+        finalBox.hidden = true;
+        peopleSection.hidden = true;
+
+        paidHero.classList.add("show");
+        document.getElementById("phName").textContent = person.name;
+        document.getElementById("phAmount").textContent = "₹ " + formatInr(person.total);
+        document.getElementById("phCount").textContent =
+          person.count + (person.count === 1 ? " payment" : " payments") +
+          " · sum of rows below = ₹ " + formatInr(paidSum);
+
+        paidLabel.textContent = "Paid to this person";
+        paidAmount.textContent = "₹ " + formatInr(person.total);
+        paymentsHeading.textContent = "Payments to " + person.name;
+      }
+
+      function onFilterClick(event) {
+        const btn = event.target.closest("[data-filter]");
+        if (!btn) return;
+        setFilter(btn.dataset.filter);
+        paidHero.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      chips.addEventListener("click", onFilterClick);
+      personGrid.addEventListener("click", onFilterClick);
+    })();
+  </script>
+</body>
+</html>

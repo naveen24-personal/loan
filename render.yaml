@@ -1,0 +1,13 @@
+# Render Blueprint — Loan Payment Report only
+services:
+  - type: web
+    name: loan-report
+    runtime: static
+    branch: main
+    buildCommand: echo "Publishing loan report"
+    staticPublishPath: .
+    pullRequestPreviewsEnabled: false
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow

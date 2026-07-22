@@ -1,0 +1,8 @@
+# Loan report static site (Render publish root = this folder)
+payments.txt
+.DS_Store
+Thumbs.db
+*.tmp
+.env
+.env.*
+deploy.config.json
